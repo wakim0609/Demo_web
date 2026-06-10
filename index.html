@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ChatbotAI_Nichias - Enterprise Support</title>
+  <style>
+    :root {
+      /* Corporate Color Palette */
+      --brand-primary: #003b73;   /* Deep Corporate Blue */
+      --brand-secondary: #005b96; /* Lighter Blue */
+      --bg-page: #eef2f6;         /* Light Gray/Blue background */
+      --bg-chat: #ffffff;
+      --msg-bot-bg: #f8fafc;
+      --msg-bot-border: #e2e8f0;
+      --msg-user-bg: #003b73;
+      --msg-user-text: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      height: 100dvh; /* Modern mobile height fix */
+      overflow: hidden;
+    }
+
+    /* Main App Container */
+    .app-container {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-chat);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Desktop View adjustments */
+    @media (min-width: 768px) {
+      .app-container {
+        max-width: 800px;
+        height: 90vh;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+      }
+    }
+
+    /* Header */
+    .header {
+      background-color: var(--brand-primary);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .header-icon svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .header-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .header-subtitle {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #22c55e; /* Green online status */
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Chat Area */
+    .chat-area {
+      flex: 1;
+      padding: 24px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background-color: #ffffff;
+      scroll-behavior: smooth;
+    }
+
+    /* Message Rows */
+    .msg-wrapper {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+    }
+
+    .msg-wrapper.bot {
+      align-self: flex-start;
+    }
+
+    .msg-wrapper.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    /* Avatars */
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .avatar.bot {
+      background-color: var(--brand-primary);
+      color: white;
+    }
+
+    .avatar.user {
+      background-color: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .avatar svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    /* Message Bubbles */
+    .msg-bubble {
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      border-radius: 12px;
+      position: relative;
+      white-space: pre-wrap; /* Keeps line breaks */
+    }
+
+    .msg-wrapper.bot .msg-bubble {
+      background-color: var(--msg-bot-bg);
+      border: 1px solid var(--msg-bot-border);
+      color: var(--text-main);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-wrapper.user .msg-bubble {
+      background-color: var(--msg-user-bg);
+      color: var(--msg-user-text);
+      border-top-right-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+    }
+
+    .typing-bubble {
+      background-color: var(--msg-bot-bg);
+      border: 1px solid var(--msg-bot-border);
+      padding: 12px 18px;
+      border-radius: 12px;
+      border-top-left-radius: 4px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--text-muted);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .dot:nth-child(1) { animation-delay: -0.32s; }
+    .dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* Input Area */
+    .input-area {
+      padding: 16px 20px;
+      background-color: #ffffff;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-box {
+      flex: 1;
+      padding: 14px 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      font-size: 0.95rem;
+      outline: none;
+      background-color: var(--bg-page);
+      transition: all 0.2s ease;
+    }
+
+    .input-box:focus {
+      border-color: var(--brand-primary);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 59, 115, 0.1);
+    }
+
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background-color: var(--brand-primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background-color 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background-color: var(--brand-secondary);
+    }
+
+    .send-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .send-btn:disabled {
+      background-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .send-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      margin-left: -2px; /* slight visual adjustment */
+    }
+
+    /* Timestamps */
+    .timestamp {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+    .msg-wrapper.bot .timestamp {
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header class="header">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div class="header-info">
+        <h1 class="header-title">ChatbotAI_Nichias</h1>
+        <span class="header-subtitle"><span class="status-dot"></span> Enterprise System Online</span>
+      </div>
+    </header>
+    
+    <main class="chat-area" id="chatWindow">
+      
+      <div class="msg-wrapper bot">
+        <div class="avatar bot">
+          <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM5 14a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H5z"></path></svg>
+        </div>
+        <div>
+          <div class="msg-bubble">
+            เรียนผู้ใช้งาน, ระบบผู้ช่วยอัจฉริยะองค์กรพร้อมให้บริการครับ ท่านสามารถสอบถามข้อมูลระเบียบการ นโยบาย หรือข้อซักถามอื่นๆ ได้ที่นี่
+          </div>
+          <div class="timestamp">System • Online</div>
+        </div>
+      </div>
+
+      <div class="msg-wrapper bot typing-indicator" id="typingIndicator">
+        <div class="avatar bot">
+          <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM5 14a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H5z"></path></svg>
+        </div>
+        <div class="typing-bubble">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="input-area">
+      <input type="text" id="inputField" class="input-box" placeholder="พิมพ์ข้อความเพื่อสอบถาม..." autocomplete="off">
+      <button id="sendBtn" class="send-btn" title="ส่งข้อมูล">
+        <svg viewBox="0 0 24 24">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    // === นำ Web App URL ของคุณมาใส่ตรงนี้ ===
+    const API_URL = "https://script.google.com/macros/s/AKfycbxw_3w5gosBai53wGkcrmOuua4euzDYg8fFdSkbdf6qR4GbV9mXRpCk3lO4ETXbgNWO/exec"; 
+
+    const chatWindow = document.getElementById('chatWindow');
+    const inputField = document.getElementById('inputField');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    // SVG Icons
+    const userSvg = `<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>`;
+    const botSvg = `<svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zM5 14a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H5z"></path></svg>`;
+
+    inputField.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') processUserInput();
+    });
+
+    sendBtn.addEventListener('click', processUserInput);
+
+    function scrollToBottom() {
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function getTimeString() {
+      const now = new Date();
+      return now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addMessage(text, sender) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `msg-wrapper ${sender}`;
+      
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = `avatar ${sender}`;
+      avatarDiv.innerHTML = sender === 'bot' ? botSvg : userSvg;
+
+      const contentDiv = document.createElement('div');
+      
+      const bubbleDiv = document.createElement('div');
+      bubbleDiv.className = 'msg-bubble';
+      bubbleDiv.textContent = text;
+      
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'timestamp';
+      timeDiv.textContent = getTimeString() + (sender === 'user' ? ' • You' : ' • Bot');
+
+      contentDiv.appendChild(bubbleDiv);
+      contentDiv.appendChild(timeDiv);
+
+      wrapper.appendChild(avatarDiv);
+      wrapper.appendChild(contentDiv);
+      
+      // เอาข้อความใหม่ไปแทรกไว้ก่อนหน้า Typing indicator
+      chatWindow.insertBefore(wrapper, typingIndicator);
+      scrollToBottom();
+    }
+
+    async function processUserInput() {
+      const text = inputField.value.trim();
+      if (!text) return;
+
+      // ล็อคช่องพิมพ์
+      inputField.value = '';
+      inputField.disabled = true;
+      sendBtn.disabled = true;
+
+      // 1. แสดงข้อความผู้ใช้งาน
+      addMessage(text, 'user');
+
+      // 2. แสดงสถานะกำลังพิมพ์ (Typing indicator) ย้ายลงมาล่างสุด
+      chatWindow.appendChild(typingIndicator);
+      typingIndicator.style.display = 'flex';
+      scrollToBottom();
+
+      try {
+        const urlWithParams = API_URL + "?message=" + encodeURIComponent(text);
+        const response = await fetch(urlWithParams, { method: 'GET' });
+        const result = await response.json();
+
+        // ซ่อนกำลังพิมพ์
+        typingIndicator.style.display = 'none';
+
+        // 3. แสดงข้อความ Bot
+        if (result.status === 'success') {
+          addMessage(result.data, 'bot');
+        } else {
+          addMessage("ระบบขัดข้อง: " + result.data, 'bot');
+        }
+
+      } catch (error) {
+        typingIndicator.style.display = 'none';
+        addMessage("ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ส่วนกลางได้ กรุณาตรวจสอบการเชื่อมต่อเครือข่าย", 'bot');
+        console.error("Fetch Error:", error);
+      } finally {
+        // ปลดล็อคช่องพิมพ์
+        inputField.disabled = false;
+        sendBtn.disabled = false;
+        inputField.focus();
+      }
+    }
+  </script>
+</body>
+</html>
